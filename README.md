@@ -92,7 +92,10 @@ error is raised on first request, not at build time.
 
 ## Deploying to Vercel
 
-1. Push to GitHub, then import the repo in Vercel.
+1. Push to GitHub, then import the repo in Vercel. The Next.js app is the repo
+   root, so **leave Root Directory blank** — zero-config detection handles it.
+   (The app used to live in a `meme-study/` subfolder; that required a Root
+   Directory setting and was a reliable source of 404s, so it was flattened.)
 2. Vercel dashboard → **Storage → Neon → Create** (this sets `DATABASE_URL`
    automatically for all environments).
 3. Run `lib/schema.sql` in the Neon SQL editor.
@@ -137,6 +140,20 @@ psql "$DATABASE_URL" -c "SELECT source, target_generation, count(*), round(avg(f
 - [ ] Set `EXPORT_KEY` and confirm `/api/export` downloads
 - [ ] Confirm the answer key is not in the client bundle (see below)
 - [ ] Wipe pilot data: `TRUNCATE responses, participants RESTART IDENTITY CASCADE;`
+
+## If the deployed URL returns 404
+
+Read the error code, not just the status. `curl -sI https://<app>.vercel.app | grep -i x-vercel-error`:
+
+- `DEPLOYMENT_NOT_FOUND` — nothing is aliased to that hostname; the project has
+  never produced a successful production deployment.
+- `NOT_FOUND` — a deployment is there but served nothing. That means an empty
+  build output, i.e. Vercel built a directory with no `package.json`. Check for a
+  duplicate Vercel project imported from the same repo: the one you are watching
+  build may not be the one that owns the domain.
+
+A missing database never causes a 404 — pages still return 200 and only
+`/api/session` fails, with a 500.
 
 ## Keeping the answer key off the client
 
