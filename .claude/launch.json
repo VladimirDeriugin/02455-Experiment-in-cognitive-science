@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "meme-study",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "meme-study", "run", "dev"],
+      "port": 3000
+    }
+  ]
+}
