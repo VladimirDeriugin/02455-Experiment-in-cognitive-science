@@ -121,7 +121,7 @@ export default function StudyPage() {
       </div>
 
       <div className="mt-5">
-        <MemeCard image={trial.image} caption={trial.caption} memeId={trial.memeId} />
+        <MemeCard image={trial.image} memeId={trial.memeId} />
       </div>
 
       <section className="mt-6" role="radiogroup" aria-label="How funny is this?">

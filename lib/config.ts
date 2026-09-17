@@ -12,7 +12,7 @@ export const STUDY = {
   course: "02455 Experiment in Cognitive Science",
   institution: "Technical University of Denmark (DTU)",
   /** TODO: replace with the contact address participants should actually use. */
-  contactEmail: "your.email@example.com",
+  contactEmail: "DrakonchikVE@gmail.com",
   approxMinutes: 6,
 } as const;
 

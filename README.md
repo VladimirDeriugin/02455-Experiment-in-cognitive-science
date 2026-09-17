@@ -18,7 +18,8 @@ Stack: Next.js 16 (App Router) · TypeScript · Tailwind v4 · Neon Postgres · 
 
 ## Design: how participants are assigned
 
-20 meme formats × 3 captions (1 human original + 2 AI rewrites) = **60 captions**.
+20 meme formats × 3 captions (1 human original + 2 AI rewrites) = **60 images**.
+Captions are baked into the images, so each format has three image files.
 
 Each participant sees **20 trials — every format exactly once**. Which caption
 they get is set by their list, using the rotation in
@@ -47,22 +48,35 @@ sequence is reproducible from stored data.
 ## Adding the real stimuli
 
 Everything content-related lives in **[`lib/stimuli.ts`](lib/stimuli.ts)** — 20
-entries, three captions each. The file currently holds **placeholder captions**
-so the app runs end to end; replace all 60 before collecting data.
+entries, three image paths each. The paths are **placeholders**; add the 60 real
+images before collecting data.
 
-1. Put one image **per meme format** in `public/memes/` — `m01.jpg` … `m20.jpg`.
-   One image per format, *not* one per caption.
-2. Fill in `captions.human`, `captions.ai_1`, `captions.ai_2`.
+1. Export three images per format into `public/memes/`, one for `human`, `ai_1`
+   and `ai_2`.
+2. **Filenames must not reveal the variant.** The image URL is visible to every
+   participant in their browser's network tab, so `m01-human.jpg` hands them the
+   answer to DV2. Use opaque suffixes (`m01a.jpg`, `m01b.jpg`, `m01c.jpg`) and
+   vary which letter is the human one from meme to meme — if `a` were always
+   human, the pattern is readable across trials. `check-balance` fails on both
+   mistakes.
 3. Keep `targetGeneration` cycling `genz → millennial → genx` down the array;
    the interleaving is what spreads human/AI evenly across target generations.
-4. A caption containing `||` renders as stacked impact-style text over the
-   image; without it the caption sits in a card below.
 
-**Never bake caption text into the image.** The site typesets all three variants
-identically. If a human original shipped as a screenshot while the AI rewrites
-were rendered fresh, participants would be detecting the *rendering* rather than
-the *writing*, and DV2 would be confounded. `check-balance` enforces that the
-three variants of a meme use the same caption shape for the same reason.
+### The one thing the app cannot check for you
+
+**Render all 60 images through one pipeline** — identical dimensions, font,
+colours, and export settings. The site now only ever sees a URL, so nothing in
+the code can detect a mismatch.
+
+This matters more than it sounds. If the human originals are screenshots
+collected from the wild (varied resolution, recompression artefacts, whatever
+font the original poster used) and the AI rewrites are typeset fresh in a meme
+generator, participants will be discriminating on *rendering* rather than on
+*writing*. DV2 would then measure image provenance, not authorship, and the
+result would not support any claim about AI humour.
+
+Generate the human-caption images the same way you generate the AI ones, from
+the same blank template.
 
 Also fill in `contactEmail` in [`lib/config.ts`](lib/config.ts) — the consent and
 debrief screens quote it.
@@ -133,7 +147,7 @@ psql "$DATABASE_URL" -c "SELECT source, target_generation, count(*), round(avg(f
 
 ## Before going live
 
-- [ ] Replace all 60 captions and add the 20 images
+- [ ] Export all 60 images through one pipeline, with opaque filenames
 - [ ] Set `contactEmail` in `lib/config.ts`
 - [ ] `npm run check-balance` passes
 - [ ] Walk through a full run **on a phone** — that is what most participants use
@@ -157,9 +171,10 @@ A missing database never causes a 404 — pages still return 200 and only
 
 ## Keeping the answer key off the client
 
-`lib/stimuli.ts` contains which caption is human and which is AI. It must stay
-server-side: `/api/session` sends a participant only their own 20 captions, with
-`variant` and `source` stripped.
+`lib/stimuli.ts` maps each variant to an image file. It must stay server-side:
+`/api/session` sends a participant only their own 20 image URLs, with `variant`
+and `source` stripped. The filenames themselves are the other half of this — see
+the stimulus section above.
 
 The trap is import reach. The consent page is a client component, so anything it
 imports — even one unrelated constant — pulls its whole dependency graph into the

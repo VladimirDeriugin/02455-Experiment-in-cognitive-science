@@ -47,7 +47,7 @@ export default function ConsentPage() {
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as {
         participantId: string;
-        trials: { trialIndex: number; memeId: string; image: string; caption: string }[];
+        trials: { trialIndex: number; memeId: string; image: string }[];
       };
       saveSession({
         participantId: data.participantId,

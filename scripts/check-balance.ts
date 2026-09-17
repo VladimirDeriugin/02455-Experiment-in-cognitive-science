@@ -49,26 +49,45 @@ check(
   "TRIALS_PER_PARTICIPANT in lib/config.ts matches the stimulus count",
   `config says ${TRIALS_PER_PARTICIPANT}, stimuli has ${N}`,
 );
+const allImages = MEMES.flatMap((m) => VARIANTS.map((v) => m.images[v]));
 check(
-  new Set(MEMES.map((m) => m.image)).size === N,
-  "image paths are unique (one image per format, not per caption)",
+  new Set(allImages).size === N * VARIANTS.length,
+  `all ${N * VARIANTS.length} image paths are unique`,
+  `got ${new Set(allImages).size} distinct`,
 );
 
-const emptyCaptions = MEMES.filter((m) =>
-  VARIANTS.some((v) => !m.captions[v]?.trim()),
+const missingImages = MEMES.filter((m) =>
+  VARIANTS.some((v) => !m.images[v]?.trim()),
 ).map((m) => m.id);
-check(emptyCaptions.length === 0, "every meme has all 3 captions", emptyCaptions.join(", "));
-
-// If one variant of a meme rendered as an overlay and another as a caption
-// card, participants could tell the conditions apart from the layout alone.
-const shapeMismatch = MEMES.filter((m) => {
-  const counts = VARIANTS.map((v) => m.captions[v].split("||").length);
-  return new Set(counts).size !== 1;
-}).map((m) => m.id);
 check(
-  shapeMismatch.length === 0,
-  "all 3 variants of each meme have the same caption shape",
-  shapeMismatch.length ? `differ: ${shapeMismatch.join(", ")}` : "",
+  missingImages.length === 0,
+  "every meme has all 3 variant images",
+  missingImages.join(", "),
+);
+
+// The image URL is visible in the participant's network tab, so a filename
+// like "m01-human.jpg" would hand them the answer to DV2.
+const leaky = MEMES.filter((m) =>
+  VARIANTS.some((v) =>
+    /human|orig|real|ai|ai[_-]|gpt|llm|claude|bot|fake/i.test(m.images[v]),
+  ),
+).map((m) => m.id);
+check(
+  leaky.length === 0,
+  "no filename reveals which variant it is",
+  leaky.length ? `leaking: ${leaky.join(", ")}` : "",
+);
+
+// If the human image were always the "a" file, the pattern would be readable
+// across trials even with opaque names.
+const humanSuffix = MEMES.map((m) => {
+  const base = m.images.human.split("/").pop() ?? "";
+  return base.replace(/\.[^.]+$/, "").slice(-1);
+});
+check(
+  new Set(humanSuffix).size > 1,
+  "the human variant is not always the same filename suffix",
+  `every human image ends in "${humanSuffix[0]}"`,
 );
 
 const cycle = ["genz", "millennial", "genx"] as const;
@@ -153,12 +172,12 @@ for (const m of MEMES) {
 }
 check(
   wrong.length === 0,
-  "every caption is shown to an equal share of participants",
+  "every stimulus image is shown to an equal share of participants",
   wrong.slice(0, 5).join("; "),
 );
 check(
   seen.size === N * VARIANTS.length,
-  `all ${N * VARIANTS.length} captions are used somewhere`,
+  `all ${N * VARIANTS.length} stimulus images are used somewhere`,
   `got ${seen.size}`,
 );
 

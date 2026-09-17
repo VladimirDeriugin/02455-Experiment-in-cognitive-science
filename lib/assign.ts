@@ -43,12 +43,11 @@ export function listIdForParticipant(participantId: number): number {
   return (participantId - 1) % N_LISTS;
 }
 
-/** One stimulus as sent to the browser. Caption text included; variant is not. */
+/** One stimulus as sent to the browser. Just the image; variant is not. */
 export interface Trial {
   trialIndex: number;
   memeId: string;
   image: string;
-  caption: string;
 }
 
 /** Server-side view of a trial, including the condition labels we store. */
@@ -92,8 +91,7 @@ export function buildTrials(participantId: number): AssignedTrial[] {
     const variant = variantFor(i, listId);
     return {
       memeId: meme.id,
-      image: meme.image,
-      caption: meme.captions[variant],
+      image: meme.images[variant],
       variant,
       source: sourceOf(variant),
       targetGeneration: meme.targetGeneration,
@@ -114,7 +112,6 @@ export function toClientTrial(t: AssignedTrial): Trial {
     trialIndex: t.trialIndex,
     memeId: t.memeId,
     image: t.image,
-    caption: t.caption,
   };
 }
 

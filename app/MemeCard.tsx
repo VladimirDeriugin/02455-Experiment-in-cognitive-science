@@ -5,29 +5,22 @@ import { useState } from "react";
 /**
  * Renders one stimulus.
  *
- * Every caption goes through this component in exactly the same typeface and
- * layout, whoever wrote it. That is the point: if human originals arrived as
- * screenshots and AI rewrites were typeset fresh, participants would be judging
- * the rendering rather than the writing.
+ * Captions are baked into the image, so this component just shows the image --
+ * which also means the app cannot enforce that the three variants of a meme
+ * look alike. That now rests entirely on how the images are exported: same
+ * pipeline, same dimensions, same font, same compression. See lib/stimuli.ts.
  *
- * A caption containing "||" is drawn as stacked impact-style lines over the
- * image; otherwise it sits in a card below. `npm run check-balance` enforces
- * that all three variants of a meme use the same shape, so the layout can never
- * differ between conditions.
+ * The image URL is visible to participants in their browser's network tab, so
+ * filenames must not encode the variant.
  */
 export function MemeCard({
   image,
-  caption,
   memeId,
 }: {
   image: string;
-  caption: string;
   memeId: string;
 }) {
   const [broken, setBroken] = useState(false);
-  const segments = caption.includes("||")
-    ? caption.split("||").map((s) => s.trim())
-    : null;
 
   return (
     <figure className="m-0">
@@ -37,7 +30,7 @@ export function MemeCard({
       >
         {broken ? (
           <div
-            className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 text-center text-sm"
+            className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 px-4 text-center text-sm"
             style={{ color: "var(--muted)" }}
           >
             <span className="font-mono">{memeId}</span>
@@ -49,56 +42,11 @@ export function MemeCard({
             src={image}
             alt=""
             className="block w-full object-contain"
-            style={{ maxHeight: "52vh" }}
+            style={{ maxHeight: "58vh" }}
             onError={() => setBroken(true)}
           />
         )}
-
-        {segments && !broken && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3">
-            {segments.map((line, i) => (
-              <p key={i} className="m-0 text-center">
-                <span
-                  className="inline-block uppercase leading-[1.05]"
-                  style={{
-                    fontFamily: "var(--font-meme)",
-                    fontSize: "clamp(1.1rem, 6vw, 2.1rem)",
-                    color: "#fff",
-                    WebkitTextStroke: "2px #000",
-                    paintOrder: "stroke fill",
-                    textShadow: "0 2px 6px rgba(0,0,0,.55)",
-                    letterSpacing: ".01em",
-                  }}
-                >
-                  {line}
-                </span>
-              </p>
-            ))}
-          </div>
-        )}
       </div>
-
-      {segments && broken && (
-        <figcaption
-          className="mt-3 whitespace-pre-line rounded-xl border p-3 text-center text-[15px] uppercase"
-          style={{
-            borderColor: "var(--line)",
-            background: "var(--panel)",
-            fontFamily: "var(--font-meme)",
-          }}
-        >
-          {segments.join("\n")}
-        </figcaption>
-      )}
-
-      {!segments && (
-        <figcaption
-          className="mt-3 whitespace-pre-line rounded-xl border p-3 text-[15px] leading-snug sm:text-base"
-          style={{ borderColor: "var(--line)", background: "var(--panel)" }}
-        >
-          {caption}
-        </figcaption>
-      )}
     </figure>
   );
 }
