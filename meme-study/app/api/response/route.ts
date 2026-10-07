@@ -5,13 +5,16 @@ import { buildTrials } from "@/lib/assign";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Anything longer than an hour on one meme is a left-open tab, not a reading time. */
+const MAX_RT_MS = 60 * 60 * 1000;
+
 /**
- * POST /api/response -- one trial answered.
+ * POST /api/response -- one trial rated.
  *
- * The browser sends only the answers. Every condition label (meme, variant,
- * source, target generation) is recomputed server-side from the participant id
- * and trial index, so what lands in the database cannot disagree with what was
- * assigned, and cannot be tampered with from the client.
+ * The browser sends the rating and the time it took. Every condition label is
+ * recomputed server-side from the participant id and the trial index, so the
+ * stored row cannot disagree with what was shown and cannot be forged from the
+ * client. The client does not even know the labels.
  */
 export async function POST(req: Request) {
   let body: unknown;
@@ -21,11 +24,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
 
-  const { participantId, trialIndex, funniness, judgedAi } = (body ?? {}) as {
+  const { participantId, trialIndex, funniness, rtMs } = (body ?? {}) as {
     participantId?: unknown;
     trialIndex?: unknown;
     funniness?: unknown;
-    judgedAi?: unknown;
+    rtMs?: unknown;
   };
 
   if (typeof participantId !== "string" || !UUID_RE.test(participantId)) {
@@ -39,12 +42,14 @@ export async function POST(req: Request) {
   ) {
     return NextResponse.json({ error: "Invalid rating." }, { status: 400 });
   }
-  if (typeof judgedAi !== "boolean") {
-    return NextResponse.json({ error: "Invalid judgement." }, { status: 400 });
-  }
   if (typeof trialIndex !== "number" || !Number.isInteger(trialIndex)) {
     return NextResponse.json({ error: "Invalid trial." }, { status: 400 });
   }
+
+  const rt =
+    typeof rtMs === "number" && Number.isFinite(rtMs) && rtMs >= 0
+      ? Math.min(Math.round(rtMs), MAX_RT_MS)
+      : null;
 
   const found = (await sql()`
     SELECT id FROM participants WHERE public_id = ${participantId}
@@ -54,25 +59,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unknown session." }, { status: 404 });
   }
 
-  const trials = buildTrials(found[0].id);
-  const trial = trials[trialIndex];
+  const trial = buildTrials(found[0].id)[trialIndex];
   if (!trial) {
     return NextResponse.json({ error: "Invalid trial." }, { status: 400 });
   }
 
-  // A resumed session or a double-clicked Next overwrites rather than
+  // A revisited trial or a double-tapped Next overwrites rather than
   // duplicating -- the UNIQUE (participant_id, trial_index) constraint.
   await sql()`
     INSERT INTO responses (
-      participant_id, trial_index, meme_id, target_generation,
-      variant, source, funniness, judged_ai
+      participant_id, trial_index, stimulus_id, premise_id,
+      source, is_ai, funniness, rt_ms
     ) VALUES (
-      ${found[0].id}, ${trial.trialIndex}, ${trial.memeId}, ${trial.targetGeneration},
-      ${trial.variant}, ${trial.source}, ${funniness}, ${judgedAi}
+      ${found[0].id}, ${trial.trialIndex}, ${trial.stimulusId}, ${trial.premiseId},
+      ${trial.source}, ${trial.source !== "human"}, ${funniness}, ${rt}
     )
     ON CONFLICT (participant_id, trial_index) DO UPDATE
-      SET funniness = EXCLUDED.funniness,
-          judged_ai = EXCLUDED.judged_ai,
+      SET funniness  = EXCLUDED.funniness,
+          rt_ms      = EXCLUDED.rt_ms,
           created_at = now()
   `;
 

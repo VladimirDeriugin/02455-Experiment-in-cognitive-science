@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Meme Study",
-  description: "A short study about memes. Takes about 6 minutes.",
+  title: "Perception of digital humour",
+  description: "A short study about memes. Takes about 5 minutes.",
   // Participants get a plain link; nothing here should preview the manipulation.
   robots: { index: false, follow: false },
 };
