@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "check-balance": "tsx scripts/check-balance.ts"
+    "check-balance": "tsx scripts/check-balance.ts",
+    "prepare-stimuli": "tsx scripts/prepare-stimuli.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

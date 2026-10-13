@@ -6,3 +6,6 @@ out/
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Exported response data -- participant data never goes in the repo.
+study-*.csv

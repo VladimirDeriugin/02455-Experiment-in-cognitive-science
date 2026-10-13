@@ -54,24 +54,34 @@ the exact sequence is reproducible from stored data.
 
 ## Adding the real stimuli
 
-Everything content-related is in **[`lib/stimuli.ts`](lib/stimuli.ts)**. The 25
-image paths are already fixed (`/memes/s01.jpg` … `/memes/s25.jpg`, scrambled
-against the mapping); what you do is drop the files into `public/memes/` under
-those names and fill in each `note`.
+You keep the images in three folders named after their source; a script copies
+them into the blind filenames the study serves.
 
-1. Put all 25 through **one export pipeline** — same max dimension, same format,
-   same quality. See [`public/memes/README.txt`](public/memes/README.txt). This
-   is the single biggest threat to the study's validity and the app cannot check
-   it for you: it only ever sees a URL.
-2. Fill in the `note` fields. They never reach the browser; they are what makes
-   the stimulus set reconstructable from the repo (which meme page a human
-   stimulus came from, what each premise was).
-3. `npm run check-balance` — it fails if an image is missing, if two conditions
-   share a file, if the extensions differ, or if a filename hints at the source.
+```
+stimuli/human/     h01 … h05        ->  public/memes/sNN.jpg
+stimuli/gemini/    p01 … p10            (scrambled, per lib/stimuli.ts)
+stimuli/chatgpt/   p01 … p10
+```
 
-**Do not rename the files to anything descriptive.** `p03-gemini.jpg` is visible
+```bash
+npm run prepare-stimuli   # re-encodes all 25 into public/memes/
+npm run check-balance     # fails if anything is missing or leaky
+```
+
+`gemini/p04` and `chatgpt/p04` must be the two models' answers to the **same**
+premise — that pairing is the whole of H2. See
+[`stimuli/README.md`](stimuli/README.md) for the details, including what
+`prepare-stimuli` does to the images and why (one rendering pipeline, metadata
+stripped).
+
+Also fill in the `note` fields in [`lib/stimuli.ts`](lib/stimuli.ts). They never
+reach the browser; they are what makes the stimulus set reconstructable from the
+repo — which meme page a human stimulus came from, what each premise was.
+
+**Nothing under `public/` may be named after a source.** The image URL is visible
 in the participant's network tab, and knowing a meme is AI-generated changes how
-they rate it.
+they rate it. That is why the delivered names are meaningless and the mapping
+stays server-side.
 
 ---
 

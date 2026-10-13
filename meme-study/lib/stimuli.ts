@@ -69,11 +69,11 @@ export interface Premise {
 
 /** Shown to every participant, unconditionally. */
 export const HUMAN_MEMES: readonly HumanMeme[] = [
-  { id: "h01", note: "TODO: source + what it depicts", image: "/memes/s04.jpg" },
-  { id: "h02", note: "TODO: source + what it depicts", image: "/memes/s09.jpg" },
-  { id: "h03", note: "TODO: source + what it depicts", image: "/memes/s13.jpg" },
-  { id: "h04", note: "TODO: source + what it depicts", image: "/memes/s18.jpg" },
-  { id: "h05", note: "TODO: source + what it depicts", image: "/memes/s23.jpg" },
+  { id: "h01", note: "Tyre-sculpture elephant -- \"Damn that's one tired elephant\". Bored Panda relatable-memes listicle, image 105.", image: "/memes/s04.jpg" },
+  { id: "h02", note: "Dashboard warning lights -- \"Me: *stands up really fast* / My entire body:\". Bored Panda image 27; boredpanda.com watermark cropped from the bottom 38 px.", image: "/memes/s09.jpg" },
+  { id: "h03", note: "Chicken reaction pair -- \"This how your girl look at you when you telling her a story that involves another girl\". Bored Panda image 37.", image: "/memes/s13.jpg" },
+  { id: "h04", note: "Woman in bed on her phone -- \"Me: I'm going to sleep early tonight / Also me at 2am:\". Bored Panda image 5; watermark cropped.", image: "/memes/s18.jpg" },
+  { id: "h05", note: "SpongeBob and fish -- \"My dog trying to convince me to give him a bite of my food\". Bored Panda image 57.", image: "/memes/s23.jpg" },
 ] as const;
 
 /**
