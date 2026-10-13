@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 /**
  * The stimulus block: one fixed-size frame that every meme is shown inside.
@@ -12,17 +12,25 @@ import { useEffect, useState } from "react";
  * Captions are baked into the image, so this component only ever shows an
  * image, which also means nothing here can enforce that the 25 stimuli look
  * alike. That rests entirely on how they were exported. See lib/stimuli.ts.
+ *
+ * There is deliberately no fade-in. An earlier version held the image at
+ * opacity 0 until `onLoad` fired, which left the frame BLANK whenever the
+ * browser had the image in cache: the load event had already fired before
+ * React attached the handler, so it never arrived. The next trial's image is
+ * prefetched by the study page, so that was the common case, not the rare one
+ * -- and a participant rating a meme they cannot see is the one failure this
+ * app must not have. Showing the image as it decodes is the lesser cost.
  */
 export function MemeCard({ image }: { image: string }) {
+  // Reset on a new image during render rather than in an effect: an effect
+  // would run after the <img> has mounted and could clobber a state change the
+  // image itself triggered.
+  const [shown, setShown] = useState(image);
   const [broken, setBroken] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-
-  // The frame is reused across trials, so the state has to be reset per image
-  // or the second meme inherits the first one's "loaded".
-  useEffect(() => {
+  if (shown !== image) {
+    setShown(image);
     setBroken(false);
-    setLoaded(false);
-  }, [image]);
+  }
 
   return (
     <figure
@@ -48,9 +56,7 @@ export function MemeCard({ image }: { image: string }) {
           key={image}
           src={image}
           alt=""
-          className="max-h-full max-w-full object-contain transition-opacity duration-150"
-          style={{ opacity: loaded ? 1 : 0 }}
-          onLoad={() => setLoaded(true)}
+          className="max-h-full max-w-full object-contain"
           onError={() => setBroken(true)}
         />
       )}
