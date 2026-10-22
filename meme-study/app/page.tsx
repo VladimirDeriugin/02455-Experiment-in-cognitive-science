@@ -6,6 +6,8 @@ import {
   GENDER_OPTIONS,
   MAX_AGE,
   MIN_AGE,
+  N_AI_TRIALS,
+  N_HUMAN_TRIALS,
   SCALE,
   SCALE_HIGH,
   SCALE_LOW,
@@ -497,11 +499,12 @@ function Debrief({ code }: { code: string }) {
       >
         <h2 className="m-0 text-base font-semibold">What this was about</h2>
         <p className="mt-3">
-          Of the {TRIALS_PER_PARTICIPANT} memes you just rated, 5 were made by
-          people and taken from popular meme pages. The other 10 were generated
-          entirely by AI &mdash; both the image and the caption &mdash; by two
-          different models, Google Gemini and OpenAI ChatGPT, each given exactly
-          the same set of instructions.
+          Of the {TRIALS_PER_PARTICIPANT} memes you just rated,{" "}
+          {N_HUMAN_TRIALS} were made by people and taken from popular meme
+          pages. The other {N_AI_TRIALS} were generated entirely by AI &mdash;
+          both the image and the caption &mdash; by two different models, Google
+          Gemini and OpenAI ChatGPT, each given exactly the same set of
+          instructions.
         </p>
         <p className="mt-3">
           We are asking two things: are AI-generated memes rated as funny as

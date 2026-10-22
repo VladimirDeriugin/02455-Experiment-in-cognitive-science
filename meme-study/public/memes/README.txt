@@ -1,6 +1,6 @@
 GENERATED FOLDER -- do not edit these files by hand.
 
-s01.jpg .. s25.jpg are written by `npm run prepare-stimuli` from the three
+s01.jpg .. s50.jpg are written by `npm run prepare-stimuli` from the three
 source folders in ../../stimuli/ (human, gemini, chatgpt). Which file is which
 is recorded in ../../lib/stimuli.ts and only there.
 

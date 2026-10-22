@@ -15,11 +15,22 @@ export const STUDY = {
   course: "02455 Experiment in Cognitive Science",
   institution: "Technical University of Denmark (DTU)",
   contactEmail: "s260213@student.dtu.dk",
-  approxMinutes: 5,
+  approxMinutes: 8,
 } as const;
 
-/** Must equal 5 human + 10 premises -- asserted by `npm run check-balance`. */
-export const TRIALS_PER_PARTICIPANT = 15;
+/**
+ * The trial counts, quoted on the consent screen and in the debrief.
+ *
+ * They are duplicated here rather than imported from lib/stimuli.ts because
+ * that file is the answer key and must not reach the browser. That makes them
+ * capable of drifting out of step with the real stimulus set, so
+ * `npm run check-balance` pins all three against it and fails if they differ.
+ */
+export const TRIALS_PER_PARTICIPANT = 30;
+/** How many of the 30 are human-made, revealed only in the debrief. */
+export const N_HUMAN_TRIALS = 10;
+/** How many are AI-generated: one model's version of each premise. */
+export const N_AI_TRIALS = 20;
 
 /** Inclusion criterion from the report: 18+. 65 is the upper bound we recruit. */
 export const MIN_AGE = 18;

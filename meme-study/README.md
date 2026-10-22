@@ -22,12 +22,12 @@ Stack: Next.js 16 (App Router) · TypeScript · Tailwind v4 · Neon Postgres · 
 
 ## Design: what each participant sees
 
-The stimulus pool is **25 images**: 5 human-made memes, and 10 premises that
+The stimulus pool is **50 images**: 10 human-made memes, and 20 premises that
 were each given to Gemini and to ChatGPT as the same fixed sequence of prompts,
-so 20 AI memes.
+so 40 AI memes.
 
-Each participant rates **15 memes**: all 5 human ones, plus **one** of the two
-model versions of each of the 10 premises. Which version comes from their list,
+Each participant rates **30 memes**: all 10 human ones, plus **one** of the two
+model versions of each of the 20 premises. Which version comes from their list,
 and there are exactly two lists, mirror images of each other:
 
 ```
@@ -41,7 +41,7 @@ people start at once.
 
 Two things follow, and `npm run check-balance` asserts both:
 
-- **Within a participant: 5 human / 5 Gemini / 5 ChatGPT.** The premise count is
+- **Within a participant: 10 human / 10 Gemini / 10 ChatGPT.** The premise count is
   even, so the alternation splits evenly. This is what keeps H1 and H2 paired.
 - **Across participants: every premise is shown by Gemini to half the sample and
   by ChatGPT to the other half.** No premise is confounded with a model, and no
@@ -58,13 +58,13 @@ You keep the images in three folders named after their source; a script copies
 them into the blind filenames the study serves.
 
 ```
-stimuli/human/     h01 … h05        ->  public/memes/sNN.jpg
-stimuli/gemini/    p01 … p10            (scrambled, per lib/stimuli.ts)
-stimuli/chatgpt/   p01 … p10
+stimuli/human/     h01 … h10        ->  public/memes/sNN.jpg
+stimuli/gemini/    p01 … p20            (scrambled, per lib/stimuli.ts)
+stimuli/chatgpt/   p01 … p20
 ```
 
 ```bash
-npm run prepare-stimuli   # re-encodes all 25 into public/memes/
+npm run prepare-stimuli   # re-encodes all 50 into public/memes/
 npm run check-balance     # fails if anything is missing or leaky
 ```
 
@@ -184,8 +184,8 @@ psql "$DATABASE_URL" -c "DELETE FROM participants WHERE public_id = '<code>';"
 
 ## Before going live
 
-- [ ] All 25 images exported through one pipeline, dropped into `public/memes/`
-- [ ] `note` filled in for all 15 entries in `lib/stimuli.ts`
+- [ ] All 50 images exported through one pipeline, dropped into `public/memes/`
+- [ ] `note` filled in for all 30 entries in `lib/stimuli.ts`
 - [ ] `contactEmail` in [`lib/config.ts`](lib/config.ts) is an address you read
 - [ ] `npm run check-balance` passes with no warnings
 - [ ] Walk through a full run **on a phone** — that is what most participants use
@@ -215,7 +215,7 @@ who have not seen it yet.
 
 Known and accepted: the **debrief text** is in the bundle, because it is rendered
 by the same client component. Someone who reads the JavaScript before starting
-can learn that 5 of the 15 are human-made — but not *which* 5, which is the part
+can learn that 10 of the 30 are human-made — but not *which* 5, which is the part
 that matters.
 
 ## Deliberately not collected

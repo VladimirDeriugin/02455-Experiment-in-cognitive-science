@@ -18,7 +18,11 @@ import {
   modelFor,
   N_LISTS,
 } from "../lib/assign";
-import { TRIALS_PER_PARTICIPANT } from "../lib/config";
+import {
+  N_AI_TRIALS,
+  N_HUMAN_TRIALS,
+  TRIALS_PER_PARTICIPANT,
+} from "../lib/config";
 import {
   AI_MODELS,
   ALL_IMAGES,
@@ -55,10 +59,23 @@ check(
   "the premise count is even",
   `got ${N_PREMISES}; an odd count cannot give each participant an equal model split`,
 );
+// The consent screen and the debrief quote these, and lib/config.ts cannot
+// import the stimulus file to derive them -- that would ship the answer key to
+// the browser. So they are pinned here instead.
 check(
   TRIALS_PER_PARTICIPANT === N_HUMAN + N_PREMISES,
   "TRIALS_PER_PARTICIPANT in lib/config.ts matches the stimulus set",
   `config says ${TRIALS_PER_PARTICIPANT}, stimuli implies ${N_HUMAN + N_PREMISES}`,
+);
+check(
+  N_HUMAN_TRIALS === N_HUMAN,
+  "N_HUMAN_TRIALS matches the number of human memes",
+  `config says ${N_HUMAN_TRIALS}, stimuli has ${N_HUMAN}`,
+);
+check(
+  N_AI_TRIALS === N_PREMISES,
+  "N_AI_TRIALS matches the number of premises",
+  `config says ${N_AI_TRIALS}, stimuli has ${N_PREMISES}`,
 );
 
 const ids = [...HUMAN_MEMES.map((m) => m.id), ...PREMISES.map((p) => p.id)];

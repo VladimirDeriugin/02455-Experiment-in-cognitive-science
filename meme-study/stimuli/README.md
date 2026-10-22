@@ -4,9 +4,9 @@ This is where **you** keep the memes. Three folders, named after who made them:
 
 ```
 stimuli/
-  human/     h01  h02  h03  h04  h05          the 5 human-made memes
-  gemini/    p01  p02  ...  p10               Gemini's version of each premise
-  chatgpt/   p01  p02  ...  p10               ChatGPT's version of each premise
+  human/     h01  h02  ...  h10               the 10 human-made memes
+  gemini/    p01  p02  ...  p20               Gemini's version of each premise
+  chatgpt/   p01  p02  ...  p20               ChatGPT's version of each premise
 ```
 
 `.jpg`, `.jpeg`, `.png` and `.webp` all work — whatever the model gave you.
@@ -23,7 +23,7 @@ npm run prepare-stimuli
 npm run check-balance
 ```
 
-`prepare-stimuli` writes `public/memes/s01.jpg … s25.jpg` — the files
+`prepare-stimuli` writes `public/memes/s01.jpg … s50.jpg` — the files
 participants actually download.
 
 ## Why the two-folder dance
@@ -39,7 +39,7 @@ Keep these folders named however you like **here**. Never name anything in
 
 ## What prepare-stimuli does to the images
 
-All 25 are re-encoded to JPEG, max 1080 px on the longest edge, quality 85,
+All 50 are re-encoded to JPEG, max 800 px on the longest edge, quality 85,
 never upscaled. That is deliberate:
 
 - **One rendering pipeline.** If the human memes are screenshots from meme pages
